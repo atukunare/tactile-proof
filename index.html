@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tactile Proof — BANA 2022 Pre-flight Studio</title>
+  <meta name="description" content="Tactile Proof is a free, deterministic pre-flight checker that measures a tactile-graphics SVG against BANA 2022 component-measurement rules and highlights every fail, warning, and not-checked item.">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#findings-title">Skip to findings</a>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand__mark" viewBox="0 0 24 30" width="24" height="30" aria-hidden="true">
+          <!-- 2×3 braille cell: 4 raised dots suggest a checkmark -->
+          <circle cx="6" cy="6" r="2.7" class="dot-solid"/>
+          <circle cx="18" cy="6" r="2.7" class="dot-solid"/>
+          <circle cx="6" cy="15" r="2.7" class="dot-solid"/>
+          <circle cx="18" cy="15" r="2.3" class="dot-hollow"/>
+          <circle cx="6" cy="24" r="2.7" class="dot-solid"/>
+          <circle cx="18" cy="24" r="2.3" class="dot-hollow"/>
+        </svg>
+        <div class="brand__text">
+          <h1>Tactile Proof</h1>
+          <p>BANA 2022 Pre-flight Studio</p>
+        </div>
+      </div>
+
+      <button type="button" class="dropzone" id="dropzonePill" title="Upload SVG (Beta) — Files with unsupported constructs report Not Checked" aria-label="Upload SVG (Beta): drop an SVG file here or browse for a file">
+        <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true" class="dropzone__icon">
+          <path d="M7 9.5 V1.8 M3.8 4.9 L7 1.7 L10.2 4.9 M1.6 9.6 V12.2 H12.4 V9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Drop SVG file here or <u>Browse</u></span>
+        <span class="dropzone__beta">Upload SVG (Beta)</span>
+      </button>
+      <input type="file" id="fileInput" accept=".svg,image/svg+xml" hidden>
+
+      <div class="topbar__right">
+        <div class="seg" id="modeSeg" role="group" aria-label="Studio mode">
+          <button type="button" class="seg__btn is-active" data-mode="violations" aria-pressed="true">Violations</button>
+          <span class="seg__sep" aria-hidden="true"></span>
+          <button type="button" class="seg__btn" data-mode="pass" aria-pressed="false">Pass</button>
+          <button type="button" class="seg__btn" data-mode="compare" aria-pressed="false">Compare</button>
+        </div>
+        <button type="button" class="btn btn--ink" id="btnExport">
+          <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+            <path d="M7 1.5 V8.6 M3.9 5.6 L7 8.7 L10.1 5.6 M1.8 10.6 V12.4 H12.2 V10.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Export JSON</span>
+        </button>
+        <button type="button" class="btn btn--ghost" id="btnRules" aria-label="Rules and sources">
+          <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+            <path d="M1.6 2.4 H5.4 A1.6 1.6 0 0 1 7 4 V12 A1.2 1.2 0 0 0 5.8 10.8 H1.6 Z M12.4 2.4 H8.6 A1.6 1.6 0 0 0 7 4 V12 A1.2 1.2 0 0 1 8.2 10.8 H12.4 Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+          <span>Rules</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="summary-strip" id="summaryStrip" aria-label="Inspection summary">
+      <div class="summary-strip__left">
+        <span class="status-badge" id="verdictBadge" role="status" aria-live="polite">…</span>
+        <span class="kpis">
+          <span class="kpi"><i class="dot dot--fail" aria-hidden="true"></i><b id="kpiFail">–</b> <em>FAIL</em></span>
+          <span class="kpi"><i class="dot dot--warn" aria-hidden="true"></i><b id="kpiWarn">–</b> <em>WARN</em></span>
+          <span class="kpi"><i class="dot dot--pass" aria-hidden="true"></i><b id="kpiPass">–</b> <em>PASS</em></span>
+          <span class="kpi"><i class="dot dot--nc" aria-hidden="true"></i><b id="kpiNC">–</b> <em>UNCHECKED</em></span>
+        </span>
+      </div>
+      <div class="summary-strip__meta mono" id="docMeta" aria-live="polite"></div>
+    </section>
+
+    <main class="main" id="main">
+      <!-- Violations / Pass workspace -->
+      <div class="workspace" id="workspaceView">
+        <section class="canvas-panel" id="canvasPanel" aria-label="SVG preview canvas">
+          <div class="canvas-stage">
+            <svg id="board" class="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SVG drawing with measurement overlay"></svg>
+          </div>
+
+          <div class="overlay-ctl" role="group" aria-label="Overlay layers">
+            <span class="overlay-ctl__title">Overlay</span>
+            <div class="overlay-ctl__row">
+              <label class="check"><input type="checkbox" id="toggleFail" checked><span class="check__box" aria-hidden="true"></span><span>Fail</span></label>
+              <label class="check"><input type="checkbox" id="toggleWarn" checked><span class="check__box" aria-hidden="true"></span><span>Warn</span></label>
+            </div>
+          </div>
+
+          <div class="drop-veil" id="dropVeil" aria-hidden="true"><span>Drop the SVG to check it</span></div>
+        </section>
+
+        <aside class="inspector" aria-labelledby="findings-title">
+          <header class="inspector__head">
+            <h2 id="findings-title">Findings Inspector</h2>
+            <span class="inspector__sub" id="findingsSub"></span>
+          </header>
+          <div class="filters" id="filters" role="group" aria-label="Filter findings"></div>
+          <div class="notes" id="notes" aria-live="polite"></div>
+          <div class="findings-list" id="findingsList"></div>
+        </aside>
+      </div>
+
+      <!-- Compare mode: Sample A (before) → Sample B (after) -->
+      <div class="compare" id="compareView" hidden>
+        <div class="compare__split" id="compareSplit">
+          <div class="compare__heads">
+            <div class="compare__head compare__head--before" id="compareBeforeHead"></div>
+            <div class="compare__head compare__head--after" id="compareAfterHead"></div>
+          </div>
+          <div class="compare__body" id="compareBody">
+            <div class="compare__pane compare__pane--before" id="paneBefore">
+              <svg id="boardBefore" class="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sample A before fixes, with violations highlighted"></svg>
+            </div>
+            <div class="compare__pane compare__pane--after" id="paneAfter">
+              <svg id="boardAfter" class="board" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sample B after fixes, passing"></svg>
+            </div>
+            <div class="compare__divider" id="compareDivider">
+              <button type="button" class="compare__handle" id="compareHandle" role="slider" aria-label="Before and after comparison split" aria-valuemin="18" aria-valuemax="82" aria-valuenow="50" aria-orientation="horizontal">
+                <svg viewBox="0 0 22 12" width="22" height="12" aria-hidden="true">
+                  <path d="M7 1.5 L1.5 6 L7 10.5 Z"/><path d="M15 1.5 L20.5 6 L15 10.5 Z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare__deltas" id="compareDeltas"></div>
+        <p class="compare__note">Compare uses the built-in Sample A and Sample B (not your uploaded file). Export JSON in Compare always downloads the same deterministic bundle of both reports and their deltas.</p>
+        <p class="compare__foot">Note: § 3.4.3.1 area rule flagged as Warn due to BANA 2022 PDF unit mismatch (1/4 sq in vs 6 mm²).</p>
+      </div>
+    </main>
+
+    <footer class="app-footer" role="contentinfo">
+      <span>Independent pre-flight tool — not a BANA certification. <b>Not affiliated with or endorsed by BANA.</b></span>
+      <span class="app-footer__meta">Uploads: Beta — files with unsupported constructs report Not Checked.</span>
+    </footer>
+  </div>
+
+  <div class="errorbox" id="errorBox" role="alert" hidden></div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="rulesDrawer" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
+    <header class="drawer__head">
+      <div>
+        <p class="eyebrow">BANA 2022 · ruleset v1</p>
+        <h2 id="rulesTitle">Rules &amp; sources</h2>
+      </div>
+      <button type="button" class="iconbtn" id="btnCloseDrawer" aria-label="Close rules panel">
+        <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2.5 2.5 L11.5 11.5 M11.5 2.5 L2.5 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="drawer__body" id="drawerBody"></div>
+  </aside>
+
+  <script type="module" src="./src/ui.mjs"></script>
+</body>
+</html>

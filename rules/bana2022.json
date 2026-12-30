@@ -1,0 +1,348 @@
+{
+  "id": "bana2022",
+  "version": "v1",
+  "title": "BANA Guidelines and Standards for Tactile Graphics, 2022 — Component Measurements (v1 frozen ruleset)",
+  "description": "Deterministic, source-cited rule set for pre-flight checking of tactile graphics SVGs. Every threshold is taken from the published BANA 2022 text; no threshold is model-generated or inferred by an LLM.",
+  "approvedBy": "Frozen v1 ruleset (2026-12-29) — approved after BANA 2022 source verification and rules-freeze review",
+  "units": {
+    "internal": "mm",
+    "inchMm": 25.4,
+    "note": "All measurements inside the checker are millimetres. Imperial values in originalText are the published BANA wording."
+  },
+  "source": {
+    "document": "Guidelines and Standards for Tactile Graphics, 2022",
+    "publisher": "Braille Authority of North America (BANA)",
+    "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+    "verified": "2026-12-30 — source text verified against the BANA 2022 accessible PDF (426 pp.) and the brailleauthority.org web manual; refined for the 5.10.5 PDF/web edition discrepancy.",
+    "sections": "3.4.3 Component Measurements (pp. 3-7 – 3-9), 2.11, 5.10.5, 3.4.1"
+  },
+  "areaAmbiguityNote": {
+    "code": "AREA_UNIT_MISMATCH",
+    "title": "BANA 2022 §3.4.3.1 Unit Ambiguity Note",
+    "text": "The published BANA 2022 text for §3.4.3.1 reads \"Minimum size 1/4 square inch (6 square millimeters).\" Those two values do not agree: 1/4 square inch is about 161 mm², whereas 6 mm² is only about a 2.4 mm × 2.4 mm square. Because the clause cannot be applied as written, Tactile Proof never marks an area as FAIL on §3.4.3.1. It raises a WARN only when an area element's shorter bounding-box side is under 6.0 mm — a conservative reading of the 6 mm figure — and shows this note with every area check."
+  },
+  "rules": [
+    {
+      "id": "area-min-size",
+      "clause": "3.4.3.1",
+      "severity": "warn",
+      "title": "Area size (unit ambiguity in published text)",
+      "originalText": "Areas. Minimum size 1/4 square inch (6 square millimeters). Very small areas are more easily read if raised above other areas to increase the tactual contrast or shown below another area that is raised.",
+      "thresholdMm": {
+        "minSide": 6.0,
+        "note": "Conservative operational threshold: shorter bounding-box side < 6.0 mm → WARN only. Never FAIL. The published imperial and metric values conflict (1/4 in² ≈ 161 mm² vs 6 mm²)."
+      },
+      "expectedText": "Shorter bounding-box side ≥ 6.0 mm (conservative reading; published text is ambiguous)",
+      "fixHint": "Enlarge the area, or review it manually against BANA 2022 §3.4.3.1 — the published minimum is ambiguous, so this is a warning only, never a failure.",
+      "appliesTo": "Closed area elements: elements with class 'area'/'texture' or data-rule 3.4.3.1, plus unclassified closed shapes (rect, polygon, ellipse, closed path). Label boxes (class 'lbl') and shapes marked as line/lead/grid/point/tick are not areas.",
+      "operationalization": "shorterSideMm = min(bbox.width, bbox.height) of the element's bounding box. If shorterSideMm < 6.0 → warn, else pass. Note attached to every area check; report.notes carries AREA_UNIT_MISMATCH whenever at least one area element is present.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.1",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "primary-line-min-length",
+      "clause": "3.4.3.2",
+      "severity": "fail",
+      "title": "Primary line length",
+      "originalText": "Lines. Primary lines must be minimum 1/2 inch (1.25 centimeters) in length.",
+      "thresholdMm": {
+        "min": 12.5,
+        "max": null
+      },
+      "expectedText": "≥ 12.5 mm (1/2 in)",
+      "fixHint": "Lengthen the primary line to at least 12.5 mm (1/2 in).",
+      "appliesTo": "Primary line elements: <line>/<polyline> (or straight open <path>) not marked as grid, lead, tick, or dash segment, and not a label/object box.",
+      "operationalization": "Euclidean length in mm between the two endpoints (sum of segments for a polyline). Length < 12.5 mm → fail.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.2",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "dashed-line-dash-length",
+      "clause": "3.4.3.3",
+      "severity": "fail",
+      "title": "Dashed primary line — dash length",
+      "originalText": "Dashed Primary Lines. The length of each dash should be 1/4 to 3/8 inch (6 millimeters to 1 centimeter), separated by spaces approximately half the length of the dash.",
+      "thresholdMm": {
+        "min": 6.0,
+        "max": 10.0
+      },
+      "expectedText": "6.0–10.0 mm per dash (1/4–3/8 in)",
+      "fixHint": "Make each dash 6.0–10.0 mm long (about 1/4–3/8 in); separate dashes by roughly half a dash length.",
+      "notScoredAspects": "Inter-dash spacing (\"approximately half the length of the dash\") is qualitative and is not scored in v1.",
+      "appliesTo": "Dash segments inside a dashed-line group (a <g> with data-rule containing 3.4.3.3 or class 'dashes'/'dash-group'/'dashed'), or a primary <line> carrying stroke-dasharray.",
+      "operationalization": "Each dash segment's length in mm. Grouping: one finding per dashed group (measured = worst offending dash, or shared dash length when uniform). Any dash < 6.0 mm or > 10.0 mm → fail.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.3",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "locational-line-length",
+      "clause": "3.4.3.4",
+      "severity": "warn",
+      "title": "Locational (secondary) line / tick length",
+      "originalText": "Locational (Secondary) Lines. For tick marks on number lines and graphs, the length must be 1/2 inch (1.25 centimeters) or 1/4 inch (6 millimeters) on each side of line and shown as less significant than primary lines on the tactile graphic. For clocks, the tick marks should straddle the circumference line and extend no less than 3/16 inch (4.5 millimeters) and no more than 1/4 inch (6 millimeters) on either side of the circumference.",
+      "thresholdMm": {
+        "values": [
+          6.0,
+          12.5
+        ],
+        "clockTickRange": [
+          4.5,
+          6.0
+        ]
+      },
+      "expectedText": "6.0 mm or 12.5 mm (clock ticks 4.5–6.0 mm)",
+      "fixHint": "Use a 6.0 mm (1/4 in) or 12.5 mm (1/2 in) tick/auxiliary line; clock ticks must extend 4.5–6.0 mm on each side of the circumference.",
+      "appliesTo": "Elements with class 'tick'/'aux'/'locational' or data-rule containing 3.4.3.4.",
+      "operationalization": "Segment length in mm must equal 6.0 mm or 12.5 mm (within 1e-6 mm). If class contains 'clock' or data-tick=\"clock\", length must lie within 4.5–6.0 mm. Anything else → warn (the clause is treated as a warning in v1 because 'should' is used for clock ticks).",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.4",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "lead-line-length",
+      "clause": "3.4.3.5",
+      "severity": "warn",
+      "title": "Lead line length (preferred range)",
+      "originalText": "Lead lines (from component to label) must be the least significant line in the graphic, with a preferred minimum length of 3/4 inch (2 centimeters) and a preferred maximum length of 1-1/2 inches (3.75 centimeters), with no arrowhead at the end. If at all possible, a lead line should be straight.",
+      "thresholdMm": {
+        "min": 20.0,
+        "max": 37.5
+      },
+      "expectedText": "Preferred 20.0–37.5 mm (3/4–1 1/2 in)",
+      "fixHint": "Adjust the lead line to the preferred 20.0–37.5 mm (3/4–1 1/2 in) length.",
+      "appliesTo": "Elements with class 'lead' or data-rule containing 3.4.3.5 / 3.4.3.6.",
+      "operationalization": "Endpoint-to-endpoint length in mm (sum of segments for a polyline). Length < 20.0 mm or > 37.5 mm → warn (the clause says 'preferred').",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.5",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "lead-line-label-gap",
+      "clause": "3.4.3.6",
+      "severity": "fail",
+      "title": "Lead line end-to-braille-label gap",
+      "originalText": "One end of the lead line should touch the component it identifies and the other end should be at least 1/8 inch (3 millimeters) from the beginning or end of the braille label.",
+      "thresholdMm": {
+        "min": 3.0,
+        "max": null
+      },
+      "expectedText": "≥ 3.0 mm from the braille label (1/8 in)",
+      "fixHint": "Move the label or adjust the lead line so the gap between the lead-line end and the braille label is at least 3.0 mm (1/8 in).",
+      "appliesTo": "Every lead line that can be associated with a label box (by data-label-for target match, or nearest label box within 12 mm of a lead endpoint).",
+      "operationalization": "Gap = minimum distance in mm from either lead endpoint to the label's bounding box. Gap < 3.0 mm → fail. If a lead line has no identifiable label box, a not_checked entry is emitted instead of a pass. Whether the other end touches the component is not scored in v1.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.6",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "grid-line-spacing",
+      "clause": "3.4.3.9",
+      "severity": "warn",
+      "title": "Grid line spacing (recommended minimum)",
+      "originalText": "In order to keep the grid from looking like an area texture, it is recommended that grid lines be no closer than 3/8 inch (1 centimeter).",
+      "thresholdMm": {
+        "min": 10.0,
+        "max": null
+      },
+      "expectedText": "Recommended ≥ 10.0 mm (3/8 in / 1 cm)",
+      "fixHint": "Space parallel grid lines at least 10.0 mm (3/8 in / 1 cm) apart.",
+      "appliesTo": "Elements with class 'grid' or data-rule containing 3.4.3.9, grouped by their parent container.",
+      "operationalization": "For every pair of near-parallel grid lines (direction cross ≤ 0.02, overlapping span), measure the perpendicular distance between them. Minimum distance < 10.0 mm → warn. One finding per grid container, highlighting the closest pair. Perpendicular grid lines (which cross) are never compared.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.9",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "point-symbol-diameter",
+      "clause": "3.4.3.11",
+      "severity": "fail",
+      "title": "Point symbol diameter",
+      "originalText": "Point Symbols. For discrimination between two or more different-shaped symbols, the minimum diameter must be at least 1/4 inch (6 millimeters). The space between a point symbol and any other component must be a minimum of 1/8 inch (3 millimeters).",
+      "thresholdMm": {
+        "min": 6.0,
+        "max": null
+      },
+      "expectedText": "≥ 6.0 mm diameter (1/4 in)",
+      "fixHint": "Enlarge the point symbol to at least 6.0 mm (1/4 in) in diameter.",
+      "appliesTo": "Point-symbol elements: <circle> or <ellipse> with class 'pt'/'point' or data-rule containing 3.4.3.11.",
+      "operationalization": "Diameter = 2 × min(radiusX, radiusY) in mm (for a circle, 2r). Diameter < 6.0 mm → fail.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.11",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "point-symbol-spacing",
+      "clause": "3.4.3.11",
+      "severity": "fail",
+      "title": "Point symbol spacing to other components",
+      "originalText": "Point Symbols. For discrimination between two or more different-shaped symbols, the minimum diameter must be at least 1/4 inch (6 millimeters). The space between a point symbol and any other component must be a minimum of 1/8 inch (3 millimeters).",
+      "thresholdMm": {
+        "min": 3.0,
+        "max": null
+      },
+      "expectedText": "≥ 3.0 mm from any other component (1/8 in)",
+      "fixHint": "Increase the gap between the point symbol and its nearest component to at least 3.0 mm (1/8 in).",
+      "appliesTo": "Point symbols (<circle>/<ellipse> with class 'pt'/'point' or data-rule containing 3.4.3.11).",
+      "operationalization": "Minimum bounding-box-to-bounding-box distance in mm between the point symbol and every other geometry element (labels and lead lines excluded). Nearest distance < 3.0 mm → fail; the finding's bbox covers the point symbol and its nearest neighbour.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.11",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "label-object-spacing",
+      "clause": "3.4.3.12 / 5.10.5",
+      "severity": "fail",
+      "title": "Label-to-object spacing",
+      "originalText": "3.4.3.12 — Labels should be placed a minimum of 1/8 inch (3 millimeters) to a maximum 1/4 inch (6 millimeters) from any other component. If the label cannot be placed within minimum and maximum distance, the label must be placed far enough away to allow a 3/4 inch (2 centimeter) lead line. | 5.10.5 (2022 PDF) — Label placement needs to be at least 1/8 inch (3 millimeters) and no more than 1/4 inch (6 millimeters) from the component to which it belongs. | 5.10.5 (web manual, edition discrepancy) — '...no more than 1/4 inch (1.25 centimeters)...'",
+      "thresholdMm": {
+        "min": 3.0,
+        "max": 6.0,
+        "note": "Frozen v1 uses 6.0 mm (1/4 inch). Published editions differ on §5.10.5: the BANA 2022 PDF states '6 millimeters' (matching §3.4.3.12), while the web manual prints '1.25 centimeters' beside '1/4 inch' (1/4 in = 6.35 mm)."
+      },
+      "expectedText": "3.0–6.0 mm (1/8–1/4 in) unless connected by a lead line",
+      "fixHint": "Move the label so its nearest edge is 3.0–6.0 mm from the component, or connect it with a 20–37.5 mm lead line that ends at least 3.0 mm from the label.",
+      "appliesTo": "Label boxes: elements with class 'lbl'/'label' or a data-label-for attribute. Target component = the element named by data-label-for, otherwise the nearest non-label, non-lead geometry element.",
+      "operationalization": "Gap = minimum bounding-box distance in mm between label and target component. Gap < 3.0 mm or > 6.0 mm → fail. Labels attached to a lead line (a lead whose endpoint touches the label's target, or whose endpoint is within 12 mm of the label) are exempt from this rule; their gap is scored by §3.4.3.6 instead.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.12; 5.10.5",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-30 — BANA 2022 PDF / web manual (5.10.5 edition discrepancy noted)"
+      }
+    },
+    {
+      "id": "label-clearance-in-texture",
+      "clause": "3.4.3.13",
+      "severity": "fail",
+      "title": "Blank space around a label embedded in an area texture",
+      "originalText": "A minimum of 1/8 inch (3 millimeters) \"blank space\" should be allowed on all sides of the label when embedded in an area texture.",
+      "thresholdMm": {
+        "min": 3.0,
+        "max": null
+      },
+      "expectedText": "≥ 3.0 mm blank space on all sides of the label (1/8 in)",
+      "fixHint": "Move the label inward or clear space around it so at least 3.0 mm (1/8 in) of blank space remains on every side inside the textured area.",
+      "appliesTo": "Label boxes whose centre lies inside a textured area: an area element with class containing 'textur', data-texture=\"true\", or data-rule containing 3.4.3.13.",
+      "operationalization": "Using the area element's bounding box as the texture boundary (approximation for non-rectangular textures), clearance = min distance in mm from the label bbox to each of the area bbox's four edges. Clearance < 3.0 mm (or the label crossing the boundary) → fail.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3.13",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "not-checked-line-weight",
+      "clause": "—",
+      "severity": "not_checked",
+      "title": "Line stroke width / weight",
+      "originalText": "BANA 2022 §3.4.3 gives no numeric minimum for line weight; line hierarchy is described only in relative terms (e.g., §3.4.3.5: lead lines \"must be the least significant line in the graphic\").",
+      "thresholdMm": null,
+      "expectedText": "No numeric threshold in BANA 2022",
+      "statusMessage": "Line stroke width is NOT checked in v1. BANA 2022 provides no numeric minimum stroke width — only relative emphasis between line types — so no pass/fail can be computed.",
+      "fixHint": "Review line weight manually: primary lines should be the strongest, lead lines the least significant.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.3 (general)",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "not-checked-line-break",
+      "clause": "2.11",
+      "severity": "not_checked",
+      "title": "Line intersection / texture break gap",
+      "originalText": "Clutter occurs when components of the graphic are too close together or so similar that they become hard to distinguish tactually. Clarity of components is improved by creating a break (blank space) between adjacent textures or where lines cross other lines or textures. ... A break is not required where the contrast in texture and strength of lines is clear.",
+      "thresholdMm": null,
+      "expectedText": "No numeric break width in BANA 2022",
+      "statusMessage": "Line-intersection break gaps are NOT checked in v1. BANA 2022 §2.11 recommends a break where lines cross, but gives no numeric gap width and allows no break where contrast is clear.",
+      "fixHint": "Review line crossings manually and add breaks where lines or textures would otherwise merge under the fingertips.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "2.11",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "not-checked-braille-cell-dimensions",
+      "clause": "3.4.1",
+      "severity": "not_checked",
+      "title": "Exact braille cell dimensions",
+      "originalText": "Braille Cell Measurements. A braille cell may vary slightly in size and shape when produced using different brands of braille embossers, computer-generated braille fonts, a braillewriter, or a slate and stylus. ... Refer to the BANA website for the size and spacing of braille characters.",
+      "thresholdMm": null,
+      "expectedText": "Label boxes are treated as given (approximate label areas)",
+      "statusMessage": "Exact braille cell dimensions are NOT checked in v1. Label boxes (class 'lbl') are trusted as the approximate braille label area; the separate BANA 'Size and Spacing of Braille Characters' document has not been verified into this ruleset.",
+      "fixHint": "Verify the braille label box size against the BANA size-and-spacing reference for your embosser.",
+      "source": {
+        "document": "Guidelines and Standards for Tactile Graphics, 2022",
+        "publisher": "Braille Authority of North America (BANA)",
+        "section": "3.4.1",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "2026-12-29 — BANA 2022 PDF / web manual"
+      }
+    },
+    {
+      "id": "not-checked-unsupported-element",
+      "clause": "—",
+      "severity": "not_checked",
+      "title": "Unsupported SVG element or attribute",
+      "originalText": "Not a BANA clause — a scope limit of Tactile Proof v1. Elements that cannot be decomposed into measurable line, point, label, or area geometry are reported as not checked rather than passed.",
+      "thresholdMm": null,
+      "expectedText": "Manual review required",
+      "statusMessage": "This element was NOT checked. It is outside the geometry model of Tactile Proof v1, so it is listed explicitly and never counted as a pass.",
+      "fixHint": "Convert the element to measurable vector lines/areas or review it manually.",
+      "source": {
+        "document": "Tactile Proof v1 scope limit",
+        "publisher": "Tactile Proof",
+        "section": "—",
+        "url": "https://brailleauthority.org/tg/web-manual/tgmanual.html",
+        "verified": "Defined in the Tactile Proof v1 ruleset scope (frozen 2026-12-29)"
+      }
+    }
+  ]
+}

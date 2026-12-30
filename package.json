@@ -1,0 +1,14 @@
+{
+  "name": "tactile-proof",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Tactile Proof — free, deterministic pre-flight checker for tactile graphics SVGs against the BANA 2022 guidelines.",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server 4173",
+    "screenshots": "python3 scripts/screenshot.py",
+    "e2e": "python3 scripts/e2e_verify.py"
+  }
+}

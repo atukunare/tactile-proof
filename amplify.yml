@@ -1,0 +1,27 @@
+# Static web app (plain HTML/CSS/ES modules — no framework, no build step).
+# AWS Amplify Hosting reads this file from the repository root automatically
+# when the app is connected to GitHub: no custom build settings are needed.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - echo "Static site — no dependencies or build step required."
+    build:
+      commands:
+        - echo "Publishing static assets (index.html, assets/, src/, rules/, samples/)."
+  artifacts:
+    baseDirectory: .
+    files:
+      - index.html
+      - assets/**/*
+      - src/**/*
+      - rules/**/*
+      - samples/**/*
+      - '!node_modules/**'
+      - '!tests/**'
+      - '!scripts/**'
+      - '!docs/**'
+      - '!*.pyc'
+  cache:
+    paths: []

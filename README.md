@@ -2,6 +2,8 @@
 
 **Free, deterministic pre-flight checker for tactile graphics SVGs against the BANA 2022 guidelines.**
 
+**Live App:** <https://main.dmqfpasi9w3sy.amplifyapp.com/> — hosted on AWS Amplify Hosting (static site, no build step).
+
 Tactile Proof measures a tactile-graphics SVG against the component-measurement rules of the *BANA Guidelines and Standards for Tactile Graphics, 2022*, then shows every violation on top of the drawing with the measured value, the required range, the cited clause, and a plain-language fix. Every check is measured math from a frozen ruleset — no AI/LLM is in the decision path. It runs entirely in the browser: no account, no install, no server, no uploads.
 
 > **Not affiliated with or endorsed by BANA.** Tactile Proof is an independent pre-flight checker; BANA clause text is quoted in short excerpts for rule traceability only.
@@ -309,6 +311,8 @@ SVG text ──► xml.mjs (parse) ──► geometry.mjs (scale → mm, bbox, l
 
 ## Deploy to AWS Amplify Hosting
 
+**Live deployment:** <https://main.dmqfpasi9w3sy.amplifyapp.com/> — connected to this repository's `main` branch; every push redeploys automatically.
+
 `amplify.yml` at the repository root publishes the static app (`index.html`, `assets/`, `src/`, `rules/`, `samples/`) from the repository root — no build step, no environment variables, no backend. `tests/`, `scripts/`, `docs/`, and `node_modules/` are excluded from the artifact.
 
 ### Console (connect GitHub) — 4 steps
@@ -316,7 +320,7 @@ SVG text ──► xml.mjs (parse) ──► geometry.mjs (scale → mm, bbox, l
 1. Sign in to the AWS console and open the **AWS Amplify** console (<https://console.aws.amazon.com/amplify/apps>) → choose **Create new app**. On the *Start building with Amplify* page, select **GitHub** and choose **Next**.
 2. When prompted, authenticate with GitHub and authorize the **AWS Amplify** GitHub App for the `atukunare/tactile-proof` repository.
 3. Back in Amplify, select the repository `atukunare/tactile-proof` and the branch `main`, then **Next**. Amplify reads `amplify.yml` from the repository root and shows the static-site build settings (app name, no framework, no build command) — keep them as-is and choose **Next**.
-4. Review and choose **Save and deploy**. The deploy takes about 2–5 minutes; the app goes live at `https://main.<app-id>.amplifyapp.com`. Every later push to `main` redeploys automatically.
+4. Review and choose **Save and deploy**. The deploy takes about 2–5 minutes; the app goes live at `https://main.<app-id>.amplifyapp.com` (this repository's live URL: <https://main.dmqfpasi9w3sy.amplifyapp.com/>). Every later push to `main` redeploys automatically.
 
 *(No Git connection? Amplify also accepts a manual deployment without a Git provider, and `amplify.yml` is not needed for that route.)*
 

@@ -313,12 +313,12 @@ SVG text ──► xml.mjs (parse) ──► geometry.mjs (scale → mm, bbox, l
 
 ### Console (connect GitHub) — 4 steps
 
-1. Sign in to the AWS console and open **AWS Amplify** → choose **Create new app** → **Host your web app** → select **GitHub**.
-2. Authorize the **AWS Amplify** GitHub App and grant it access to the `atukunare/tactile-proof` repository.
-3. Select the repository `atukunare/tactile-proof` and the branch `main`. Amplify reads `amplify.yml` from the repository root and shows the settings (static site, no framework detected) — keep them as-is.
-4. Choose **Save and deploy**. The build takes about a minute; the app goes live at `https://main.<app-id>.amplifyapp.com`. Every later push to `main` redeploys automatically.
+1. Sign in to the AWS console and open the **AWS Amplify** console (<https://console.aws.amazon.com/amplify/apps>) → choose **Create new app**. On the *Start building with Amplify* page, select **GitHub** and choose **Next**.
+2. When prompted, authenticate with GitHub and authorize the **AWS Amplify** GitHub App for the `atukunare/tactile-proof` repository.
+3. Back in Amplify, select the repository `atukunare/tactile-proof` and the branch `main`, then **Next**. Amplify reads `amplify.yml` from the repository root and shows the static-site build settings (app name, no framework, no build command) — keep them as-is and choose **Next**.
+4. Review and choose **Save and deploy**. The deploy takes about 2–5 minutes; the app goes live at `https://main.<app-id>.amplifyapp.com`. Every later push to `main` redeploys automatically.
 
-*(No Git connection? **Host your web app** also accepts a manual deployment without a Git provider.)*
+*(No Git connection? Amplify also accepts a manual deployment without a Git provider, and `amplify.yml` is not needed for that route.)*
 
 ### Possible next step: server-side report storage
 
